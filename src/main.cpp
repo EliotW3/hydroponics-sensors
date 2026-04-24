@@ -10,22 +10,30 @@ const int tempBus = 4;
 const int ecBus = 34;
 const int phBus = 35;
 
+const float acidVoltage = 2.03; // voltage at ph 4.0
+const float neutralVoltage = 1.5; // voltage at ph 7.0
+
+
 // Setup a oneWire instance to communicate with any OneWire devices
 OneWire oneWire(tempBus);
 
-// Pass our oneWire reference to Dallas Temperature sensor 
+// Pass oneWire reference to Dallas Temperature sensor 
 DallasTemperature temp_sensors(&oneWire);
 
 // ec sensor
 
 float voltage = 0, ecValue, temperature = 25.0;
 
+// ph sensor
+float ph_v = 0;
 
 void setup() {
   // Start the Serial Monitor
   Serial.begin(115200);
   // Start the DS18B20 sensor
   temp_sensors.begin();
+
+  
   analogSetAttenuation(ADC_11db);
   
 }
@@ -44,15 +52,16 @@ void loop() {
 
 		timepoint = millis();
     temperature = readTemperature();
+    temperature = 25.0;
     Serial.print(temperature);
     Serial.println("ºC");
   
     float raw_v = analogRead(ecBus);
     voltage = raw_v * 3.3/4095;
-    Serial.print("Raw analog reading:");
-    Serial.println(raw_v);
-    Serial.print("Voltage:");
-    Serial.println(voltage);
+    //Serial.print("Raw analog reading:");
+    //Serial.println(raw_v);
+    //Serial.print("Voltage:");
+    //Serial.println(voltage);
 
     // convert voltage to EC with temperature compensation
 
@@ -60,11 +69,29 @@ void loop() {
             - 255.86 * voltage * voltage
             + 857.39 * voltage) / 100.0;
     
+     // normalise for 25 deg C
     float norm_ec = raw_ec / (1.0 + 0.02 * (temperature - 25.0));
 
 	  Serial.print("EC:");
 	  Serial.print(norm_ec, 4);
 	  Serial.println("ms/cm");
+
+      // ph sensor
+    float raw_ph = analogRead(phBus);
+    ph_v = raw_ph * 3.3/4095.0;
+    //Serial.println(raw_ph);
+    //Serial.println(ph_v);
+
+    float slope = -3.0/((temperature + 273.15)/298.15);
+    //Serial.println(slope);
+    
+    float ph_value = slope*(ph_v- neutralVoltage) + 7.0;
+
+    Serial.print("pH: ");
+    Serial.println(ph_value);
+
+
+
   }
   
 
