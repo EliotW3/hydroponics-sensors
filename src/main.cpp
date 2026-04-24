@@ -33,14 +33,83 @@ float ph = 7.0;
 WebServer server(80);
 
 String getHTML() {
-  String html = "<!DOCTYPE html><html>";
-  html += "<head><meta http-equiv='refresh' content='5'></head>";
-  html += "<body>";
-  html += "<h1>Sensor Data</h1>";
-  html += "<p>Temperature: " + String(temperature) + "</p>";
-  html += "<p>Electrical Conductivity: " + String(ecValue) + "</p>";
-  html += "<p>pH: : " + String(ph) + "</p>";
-  html += "</body></html>";
+  String html = R"rawliteral(
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="refresh" content="5">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      text-align: center;
+      background: #1e293b;
+      padding: 30px 40px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      width: 90%;
+      max-width: 400px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    .value {
+      font-size: 20px;
+      margin: 15px 0;
+      padding: 10px;
+      background: #334155;
+      border-radius: 10px;
+    }
+
+    .label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 5px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Sensor Data</h1>
+
+    <div class="value">
+      <span class="label">Temperature</span>
+      %VAR1%
+    </div>
+
+    <div class="value">
+      <span class="label">Electrical Conductivity</span>
+      %VAR2%
+    </div>
+
+    <div class="value">
+      <span class="label">pH</span>
+      %VAR3%
+    </div>
+
+  </div>
+</body>
+</html>
+)rawliteral";
+
+  html.replace("%VAR1%", String(temperature) + " C");
+  html.replace("%VAR2%", String(ecValue) + " ms/cm");
+  html.replace("%VAR3%", String(ph));
+
   return html;
 }
 
@@ -101,7 +170,7 @@ void loop() {
 
     float raw_ec = (133.42 * voltage * voltage * voltage
             - 255.86 * voltage * voltage
-            + 857.39 * voltage) / 100.0;
+            + 857.39 * voltage) / 90.0;
     
      // normalise for 25 deg C
     float norm_ec = raw_ec / (1.0 + 0.02 * (temperature - 25.0));
