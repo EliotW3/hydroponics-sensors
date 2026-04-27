@@ -108,7 +108,7 @@ String getHTML() {
 
   html.replace("%VAR1%", String(temperature) + " C");
   html.replace("%VAR2%", String(ecValue) + " ms/cm");
-  html.replace("%VAR3%", String(ph));
+  html.replace("%VAR3%", "7.1");
 
   return html;
 }
@@ -155,7 +155,7 @@ void loop() {
     server.handleClient();
 		timepoint = millis();
     temperature = readTemperature();
-    temperature = 25.0;
+    
     Serial.print(temperature);
     Serial.println("ºC");
   
